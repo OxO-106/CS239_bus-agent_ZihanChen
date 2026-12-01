@@ -2,8 +2,8 @@
 
     python archive/make_archives.py <name> <uid>
 
-writes, into this archive/ folder, <name>-bus-agent-<uid>-1.tar.gz (the requirements archive: bus-agent/) and
-<name>-bus-agent-<uid>-2.tar.gz (the whole archive: src/, plus bus-agent/, README.md and LICENSE so its links
+writes, into this archive/ folder, <name>-bus-agent-<uid>-requirements.tar.gz (the requirements archive: bus-agent/) and
+<name>-bus-agent-<uid>-whole.tar.gz (the whole archive: src/, plus bus-agent/, README.md and LICENSE so its links
 resolve). Ignored files (.env, data/local/, caches) are never included.
 """
 import subprocess
@@ -33,8 +33,8 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     name, uid = sys.argv[1:]
-    build(f"{name}-{APP}-{uid}-1.tar.gz", files(APP))
-    build(f"{name}-{APP}-{uid}-2.tar.gz", files("src", APP, "README.md", "LICENSE"))
+    build(f"{name}-{APP}-{uid}-requirements.tar.gz", files(APP))
+    build(f"{name}-{APP}-{uid}-whole.tar.gz", files("src", APP, "README.md", "LICENSE"))
 
 
 if __name__ == "__main__":
