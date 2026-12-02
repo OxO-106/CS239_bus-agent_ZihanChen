@@ -27,7 +27,7 @@ python -m bus_agent.web
 
 ## Phase 2 (branch `phase2`)
 
-**Original app commit:** `87a61d4` on `main` (the Phase 1 app). The `phase2` branch adds only test material, plus one code change: `bus_agent/trace.py` also writes each run as a JSONL trajectory. Agent behaviour, tools, prompts and guards are unchanged.
+**Original app commit:** `a931b52` on `main` (the Phase 1 app; `87a61d4` before the Dec 2 history rewrite). The `phase2` branch adds only test material, plus one code change: `bus_agent/trace.py` also writes each run as a JSONL trajectory. Agent behaviour, tools, prompts and guards are unchanged.
 
 | Path | What it is |
 |---|---|

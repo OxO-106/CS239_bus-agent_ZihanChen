@@ -5,7 +5,7 @@
 **App:** bus-agent: five LLM agents on `gemma4:12b` via Ollama. Its policies, P1–P21, are in [policy.md](policy.md).
 
 **Where things are:**
-- The original app is at commit `09ba42b`.
+- The original app is at commit `32d6e15` (`09ba42b` before the Dec 2 history rewrite).
 - The port is in [ported-app/](ported-app).
 - The 10 ground-truth scenarios are in [test_cases.json](test_cases.json).
 - Every run is under [runs/](runs).

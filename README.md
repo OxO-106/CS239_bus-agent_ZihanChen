@@ -27,7 +27,7 @@ python -m bus_agent.web
 
 ## Phase 2 (branch `phase2`)
 
-**Original app commit:** `09ba42b` on `phase2`, the app that was ported. Its code is the Phase 1 app (`87a61d4` on `main`) plus one change: `bus_agent/trace.py` also writes each run as a JSONL trajectory. Agent behaviour, tools, prompts and guards are unchanged.
+**Original app commit:** `32d6e15`, the app that was ported. Its code is the Phase 1 app (`a931b52`) plus one change: `bus_agent/trace.py` also writes each run as a JSONL trajectory. Agent behaviour, tools, prompts and guards are unchanged. (On Dec 2 the history was rewritten to drop commit-message co-author lines, which changed every commit id: `32d6e15` was `09ba42b` and `a931b52` was `87a61d4`. `ported-app/back-translation/manifest.json` keeps the old id as PolicyWeave recorded it. File contents are unchanged.)
 
 | Path | What it is |
 |---|---|
@@ -79,7 +79,7 @@ policyweave inspect --traj runs/S04/ported/sample-1/trajectory.jsonl --connectio
 
 `--connection` is needed only for the QA tab.
 
-`translated_harness.py` runs the original app from this folder (its `src/` is unchanged since `09ba42b`) and the port from `ported-app/`. To use another layout, edit `ORIGINAL_APPLICATION` / `PORTED_APPLICATION` at its top. The committed runs were recorded the same way from a separate clean checkout of `09ba42b`. Use a fresh `--output_dir` for a new batch, since the harness counts every result already in the directory. Each run takes 30 seconds to a few minutes on `gemma4:12b`. The harness prints the cumulative match counts after every batch. There are **no manual inputs**: every user message and `ask_user` answer is scripted in `scenarios/`.
+`translated_harness.py` runs the original app from this folder (its `src/` is unchanged since `32d6e15`) and the port from `ported-app/`. To use another layout, edit `ORIGINAL_APPLICATION` / `PORTED_APPLICATION` at its top. The committed runs were recorded the same way from a separate clean checkout of `32d6e15`. Use a fresh `--output_dir` for a new batch, since the harness counts every result already in the directory. Each run takes 30 seconds to a few minutes on `gemma4:12b`. The harness prints the cumulative match counts after every batch. There are **no manual inputs**: every user message and `ask_user` answer is scripted in `scenarios/`.
 
 The runner writes `result.json` as `{"task_complete": ...}`; the committed `runs/` copies were rewritten to the required `{"match_expected_outcome": ...}` with the same value (the runner's own record stays in `run.json`).
 
