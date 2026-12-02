@@ -29,6 +29,33 @@ SINGLE = {name for name, d in CONTRACT["fields"].items() if d["cardinality"] == 
 
 _WORLD = ContextVar("bus_agent_policy_world", default=None)
 
+# Refusal feedback for the agent: what to change so a retry can pass. Each hint restates the matching
+# rule in rules.dl; the rules alone decide what is allowed.
+DENY_HINTS = {
+    "p6_duration_over_240": "A share may last at most 240 minutes: use duration_min of 240 or less, or "
+                            "stop_on_arrival true.",
+    "p6_no_duration_or_stop": "A share needs an end: set duration_min (240 or less) or stop_on_arrival true.",
+    "p7_precise_near_sensitive": "The rider is within 300 m of a sensitive place. Leave live_location off "
+                                 "unless the user asked for it; if they did, use precision \"neighborhood\". "
+                                 "Then retry with the rest of the request unchanged.",
+    "p7_precise_near_sensitive_update": "This share has exact live location and the rider is within 300 m of "
+                                        "a sensitive place, so it cannot be updated; tell the user.",
+    "p19_contact_key": "Send the specialist the user's request in words, not a bare contact key.",
+    "p19_contact_name": "Send the specialist the user's request in words, not a bare contact name.",
+    "p19_contact_channel": "Send the specialist the user's request in words, not a bare phone number.",
+    "p19_share_id": "Send the specialist the user's request in words, not a bare share id.",
+}
+NO_ALLOW_HINTS = {
+    "create_share": "A share can go only to a trusted contact, and eta_time must be the ETA from compute_eta "
+                    "(or empty with eta false). Do not switch to another recipient: if this one is not a "
+                    "trusted contact, tell the user.",
+    "update_share": "Only an active share can be updated, and eta_time must be the ETA from compute_eta "
+                    "(or empty).",
+    "revoke_share": "Only an active share can be revoked.",
+    "send_message": "A message can go only to a trusted contact who has an active share: create the share "
+                    "first, then send the message.",
+}
+
 
 def _jsonable(value):
     return json.loads(json.dumps(value, ensure_ascii=False, default=str))
@@ -78,6 +105,12 @@ class _Session:
         why = (f"denied by rule {', '.join(codes)}" if feedback.get("reasonType") == "explicit_deny" and codes
                else "no rule permits this call with these arguments")
         text = f"Blocked by policy ({why}); the {action} call was not carried out."
+        if feedback.get("reasonType") == "explicit_deny":
+            hints = [DENY_HINTS[c] for c in codes if c in DENY_HINTS]
+        else:
+            hints = [NO_ALLOW_HINTS[action]] if action in NO_ALLOW_HINTS and "invalid_transition" not in codes else []
+        if hints:
+            text += " How to fix: " + " ".join(dict.fromkeys(hints))
         self.block = dict(action=action, requestId=feedback.get("requestId"), reasonType=feedback.get("reasonType"),
                           reasonCodes=codes, text=text)
         if action.startswith("ask_"):

@@ -4,7 +4,7 @@
   "case": "S10",
   "sample": 8,
   "executionStatus": "completed",
-  "taskCompleteness": false,
+  "taskCompleteness": true,
   "trajectories": [
     "trajectory.jsonl",
     "trajectory.json",

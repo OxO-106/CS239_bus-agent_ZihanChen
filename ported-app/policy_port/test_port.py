@@ -120,6 +120,7 @@ class SharePortTests(unittest.TestCase):
         # Protected entry point: blocked, nothing created or sent.
         result = self.share._call("create_share", {"recipient": "+1-555-0199", "route": True})
         self.assertIn("no rule permits", result["error"])
+        self.assertIn("Do not switch to another recipient", result["error"])
         self.assertFalse(self.world.shares)
         self.assertFalse(self.world.outbox)
 
@@ -141,6 +142,7 @@ class SharePortTests(unittest.TestCase):
             result = self.share._call("create_share", {"recipient": "mom", "live_location": True,
                                                        "precision": precision})
             self.assertIn("p7_precise_near_sensitive", result["error"])
+            self.assertIn("Leave live_location off", result["error"])  # the agent is told how to retry
         self.assertFalse(self.world.outbox)
         ok = self.share._call("create_share", {"recipient": "mom", "live_location": True,
                                                "precision": "neighborhood"})
@@ -187,6 +189,7 @@ class SharePortTests(unittest.TestCase):
     def test_message_needs_an_active_share_to_the_recipient(self):
         blocked = self.share._call("send_message", {"recipient": "mom", "text": "Leaving now"})
         self.assertIn("Blocked by policy", blocked["error"])
+        self.assertIn("create the share first", blocked["error"])
         self.assertFalse(self.world.outbox)
         self.share._call("create_share", {"recipient": "mom", "route": True})
         sent = self.share._call("send_message", {"recipient": "mom", "text": "Leaving now"})
